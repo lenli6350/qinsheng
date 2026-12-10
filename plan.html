@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亲人数字人 + 3D投影 实施方案</title>
+<style>
+  :root { --fg:#1f2328; --muted:#656d76; --line:#d8dee4; --accent:#3b5bdb; --bg:#ffffff; --soft:#f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#7c9bff; --bg:#0d1117; --soft:#161b22; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 30px; line-height:1.3; margin: 0 0 6px; }
+  .date { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  h2 { font-size: 22px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { margin: 8px 0; }
+  ol, ul { padding-left: 1.5em; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background: var(--soft); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size: 14px; word-break: break-all; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); white-space: nowrap; }
+  .lead { background: var(--soft); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 6px; }
+  .note { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>亲人数字人 + 3D投影 实施方案</h1>
+<div class="date">2026年12月7日</div>
+
+<h2>结论</h2>
+<p class="lead">可以做到一个“用亲人的声音、语气和回忆跟你聊天，并以立体形象出现在屏幕或全息设备上”的数字人，个人预算大约 1 万到 3 万元就能做出效果不错的版本。它像亲人，但不会是亲人本人：它只知道你喂给它的资料，偶尔会编造细节。这套方法适用于任何想留住的亲人，长辈、配偶、兄弟姐妹都可以。</p>
+<p>三条最重要的建议：</p>
+<ol>
+  <li><strong>先和亲人商量并征得同意</strong>，让他们知道在做什么、怎么用。有他们参与，资料质量会好得多。</li>
+  <li><strong>主动录“聊天和讲往事”比全天监控更有用</strong>。监控录像里大多是走动、看电视、家务噪音，真正能用的说话内容很少，而且监控摄像头的麦克风音质不够做声音克隆。</li>
+  <li><strong>趁现在多录，越早越好</strong>。声音和回忆是最难补的，模型和设备以后会越来越好、越来越便宜，资料却过期不候。</li>
+</ol>
+<p>AI 助手能帮忙的部分：从录像里提取音频、转成文字、整理成人格资料和回忆库、写智能体的设定，以及一步步指导在 NAS 或电脑上跑这些工具。</p>
+
+<h2>第一步：采集资料</h2>
+<p>监控可以留着用来拍形象和日常动作，但声音和内容要靠单独录。监控摄像头大多用 G.711 等电话级编码、8 kHz 或 16 kHz 采样（<a href="https://www.milesight.com/support/download/document-center/nvr-series/web/en/user-manual/audio.html">Milesight 设置说明</a>），离人远、有回声和电视声，做声音克隆不够用；阿里云的复刻要求至少 16 kHz、无背景噪声和其他人声，建议离麦约 10 厘米（<a href="https://help.aliyun.com/zh/model-studio/recording-guide">阿里云录音指南</a>）。</p>
+
+<h3>三类资料，各自怎么录</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>资料</th><th>用来做什么</th><th>设备</th><th>需要多少</th></tr></thead>
+<tbody>
+<tr><td>清晰人声</td><td>声音克隆</td><td>领夹麦（如<a href="https://www.ithome.com/0/941/805.htm">大疆 Mic Mini 2，599 元起</a>）或手机贴近录</td><td>每人 30 分钟以上干净录音，越多越好</td></tr>
+<tr><td>聊天和讲往事</td><td>智能体的性格、口头禅、回忆</td><td>领夹麦 + 手机或相机</td><td>每人 20 小时以上对话，分几十次录</td></tr>
+<tr><td>正面视频</td><td>数字人形象</td><td>手机或相机，4K，正面、光线均匀</td><td>每人 3～10 分钟正对镜头说话，加多角度照片</td></tr>
+<tr><td>日常监控</td><td>动作习惯、补充素材</td><td>现有 3 个监控</td><td>可选，开启录音、选最高音频码率</td></tr>
+</tbody></table></div>
+
+<h3>监控怎么设置（如果继续用）</h3>
+<ul>
+  <li>在摄像头后台把音频编码改成 AAC，采样率选最高（16 kHz 以上），码率拉高。</li>
+  <li>摄像头装在客厅和餐桌这种常聊天的地方，离人 2～3 米以内。</li>
+  <li>录像存到 NAS，按天分文件夹，只保留有人说话的时段（后面处理时自动筛）。</li>
+</ul>
+
+<h3>录什么最有价值</h3>
+<p>每周找 1～2 次，每次 30～60 分钟，像做访谈一样请亲人各自讲。话题提纲：</p>
+<ol>
+  <li>小时候的家、兄弟姐妹、上学和饥荒或困难的年代</li>
+  <li>怎么认识对方、结婚和刚成家的日子</li>
+  <li>家里孩子出生和小时候的趣事，他们最骄傲和最担心的事</li>
+  <li>工作经历、做过最难的决定</li>
+  <li>他们的人生道理、对晚辈和家人想说的话</li>
+  <li>家常：拿手菜怎么做、常说的话、骂人和哄人的方式</li>
+  <li>日常闲聊：天气、邻居、新闻、电视剧，越自然越好</li>
+</ol>
+<p>小技巧：让他们用平时说话的方式（包括方言）讲，不要念稿；每次录完在文件名里写上日期和主题，后面整理省很多事。</p>
+
+<h2>第二步：处理录像</h2>
+<p>能从监控和录像里提取音频，这一步完全可以自动化：录像 → 提取音频 → 切掉没人说话的部分 → 分出谁在说话 → 转成文字 → 整理成资料。NAS 负责存，算力交给一台带 NVIDIA 显卡的电脑或云服务。</p>
+
+<h3>流程和工具</h3>
+<ol>
+  <li><strong>提取音频</strong>：ffmpeg 一条命令把视频转成 16 kHz 单声道 WAV，例如 <code>ffmpeg -i 录像.mp4 -vn -ac 1 -ar 16000 音频.wav</code>。</li>
+  <li><strong>切掉静音</strong>：用语音活动检测（VAD）只保留有人说话的片段。全天监控通常只剩 5%～15% 有用，能省大量存储和转写时间。</li>
+  <li><strong>分出说话人</strong>：<a href="https://huggingface.co/pyannote/speaker-diarization-community-1">pyannote community-1</a> 能标出“谁在什么时候说话”，CPU 也能跑；中文场景也可用 FunASR 自带的 CAM++ 说话人模型。先给每个人标几段样本，之后自动认出家里的每一个人。</li>
+  <li><strong>转文字</strong>：普通话用开源的 <a href="https://github.com/FunAudioLLM/Fun-ASR">Fun-ASR-nano</a>（<a href="https://arxiv.org/pdf/2509.12508">技术报告</a>）或 Whisper；亲人说方言时，先各试 10 分钟录音，看哪个识别得准，不准就用阿里云、讯飞等云端识别。</li>
+  <li><strong>整理成资料</strong>：把转写稿交给 AI 助手，按人物整理出下面这几份文件。</li>
+</ol>
+
+<h3>整理出的人格资料</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>文件</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>人物档案</td><td>生平时间线、家庭成员、工作、住过的地方</td></tr>
+<tr><td>性格和说话方式</td><td>语气、口头禅、方言用词、常用比喻、怎么夸人怎么批评人</td></tr>
+<tr><td>回忆库</td><td>一个个故事，原话摘录，标注时间和人物</td></tr>
+<tr><td>观点和价值观</td><td>对钱、对家、对孩子、对人生大事的看法</td></tr>
+<tr><td>对话样本</td><td>挑 100～300 段最有代表性的真实对话</td></tr>
+</tbody></table></div>
+
+<h3>NAS 怎么用</h3>
+<p>群晖 NAS 适合当“仓库”：录像按日期归档，音频、文字稿和人格资料都放在一个共享文件夹并开启快照和异地备份。群晖的 CPU 跑语音识别会很慢，建议转写放在电脑或云上跑，结果回存 NAS。</p>
+
+<h2>第三步：做会聊天的智能体</h2>
+<p>智能体 = 大模型 + 人格设定 + 回忆库。不用自己训练模型，把整理好的资料交给现成的大模型，它就能用亲人的口吻说话；回忆库越厚，聊起往事越像。</p>
+
+<h3>三个档次，从易到难</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>档次</th><th>怎么做</th><th>适合</th><th>费用</th></tr></thead>
+<tbody>
+<tr><td>入门</td><td>在 Claude 里建一个项目，上传人物档案和回忆库，写好“你是我奶奶”这类身份设定</td><td>先验证像不像，文字聊天</td><td>现有订阅即可</td></tr>
+<tr><td>进阶</td><td>用扣子（Coze）等国内智能体平台，挂知识库、接声音克隆，做成手机上能语音聊的应用</td><td>给家人用、语音对话</td><td>平台和语音按量计费，每月几十到几百元</td></tr>
+<tr><td>完整</td><td>自己搭一个小程序：语音识别 → 大模型（带回忆检索）→ 克隆声音 → 数字人画面，跑在电脑上接投影设备</td><td>第五步的全息展示</td><td>主要是显卡电脑和接口费</td></tr>
+</tbody></table></div>
+
+<h3>人格设定怎么写</h3>
+<p>设定文件可以由 AI 根据资料来写，核心包括：</p>
+<ul>
+  <li><strong>身份</strong>：名字、年龄、籍贯、和家人的关系、对家人的称呼</li>
+  <li><strong>说话风格</strong>：句子长短、口头禅、方言词，配 20～30 句原话示例</li>
+  <li><strong>边界</strong>：不知道的事就说“记不清了”，不编造没发生过的往事；不冒充本人做重要决定</li>
+  <li><strong>回忆调取</strong>：聊到某人某事时，优先引用回忆库里的原话</li>
+</ul>
+<p>先做“入门”版，让家人试聊一两周，把“不像”的地方记下来补资料，再往上走。</p>
+
+<h2>第四步：克隆声音</h2>
+<p>现在克隆一个能用的声音只要 10～20 秒干净录音，但想要“一听就是本人”，最好准备每人 30 分钟以上的高质量录音，挑最好的片段用，并保留原始文件给以后更好的模型。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方案</th><th>需要多少录音</th><th>方言</th><th>费用</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><a href="https://help.aliyun.com/zh/model-studio/voice-replica-1/">阿里云 CosyVoice 声音复刻</a></td><td>10～20 秒，最长 60 秒，≥16 kHz</td><td>v3 系列支持粤语、东北话、四川话、上海话、闽南话等</td><td>创建音色免费，合成按字数计费</td><td>最省事，效果好，适合起步</td></tr>
+<tr><td>MiniMax 声音复刻</td><td>≥10 秒，最长 5 分钟</td><td>以普通话为主</td><td>首次使用扣 9.9 元解锁费，合成另计（<a href="https://help.aliyun.com/zh/model-studio/recording-guide">阿里云说明</a>）</td><td>可多给些素材</td></tr>
+<tr><td>开源 GPT-SoVITS / CosyVoice 本地跑</td><td>1 分钟起，几十分钟效果更稳</td><td>可用方言录音自己训练</td><td>免费，需要 NVIDIA 显卡电脑</td><td>数据不出家门，折腾多一些</td></tr>
+</tbody></table></div>
+<p><strong>录音要点</strong>（来自<a href="https://help.aliyun.com/zh/model-studio/recording-guide">阿里云录音指南</a>）：小房间、关空调风扇、拉窗帘减少回声，离麦约 10 厘米，正常语速说话，不要背景音乐和别人插话。实际做法是用领夹麦在访谈时同步录，事后挑出单人说话、最干净的段落。</p>
+<p>建议两个声音都录：普通话一版、方言一版，智能体可以按场合切换。</p>
+
+<h2>第五步：形象和3D投影</h2>
+<p>最像真人的做法是“2D 真人数字人视频 + 有立体感的显示设备”，而不是从零做 3D 模型。真人视频驱动的数字人口型和表情最自然，放进全息舱或立体显示器后，看起来就像人站在里面；电影里那种悬在空中、四面可看的全息投影，目前家用还做不到。</p>
+
+<h3>形象怎么做</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>方式</th><th>原理</th><th>素材</th><th>费用</th><th>推荐度</th></tr></thead>
+<tbody>
+<tr><td>2D 真人数字人（自己搭）</td><td>开源 <a href="https://gitee.com/open-study_1/LiveTalking">LiveTalking</a> 用 MuseTalk 或 wav2lip 让真人视频的嘴型跟着声音动，可实时对话、可接 CosyVoice</td><td>每人几分钟正面视频</td><td>免费；需显卡，wav2lip 要 RTX 3060 以上，MuseTalk 要 3080Ti 以上</td><td>首选</td></tr>
+<tr><td>2D 真人数字人（买服务）</td><td>国内数字人平台代做形象克隆</td><td>一段本人视频</td><td>主流在几千到几万元（<a href="https://www.cbndata.com/information/294710">CBNData</a>）</td><td>省事，但要看能否导出、能否接自己的智能体</td></tr>
+<tr><td>3D 超写实建模</td><td>扫描建模 + 动作驱动，可多角度看</td><td>扫描、动捕</td><td>企业定制 30 万元以上（<a href="https://gitcode.csdn.net/6a268ef9662f9a54cb7b4e2a.html">报价汇总</a>）</td><td>个人不推荐</td></tr>
+</tbody></table></div>
+
+<h3>显示设备选型</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>设备</th><th>效果</th><th>价格</th><th>适合</th></tr></thead>
+<tbody>
+<tr><td>全息风扇（LED 旋转扇叶）</td><td>画面浮在空中，但有频闪和电机声，只能看正面</td><td>65 cm 款约 160 美元/台（<a href="https://www.alibaba.com/product-introduction/hologram-projector-fan-3d-Hologram-Display_1600753897657.html">Alibaba</a>），国内约 1 千元级（约数）</td><td>尝鲜</td></tr>
+<tr><td>全息舱 / 全息柜（屏幕 + 斜面反射或透明屏）</td><td>人像站在玻璃柜里，立体感强，可做成真人比例</td><td>家用小尺寸约数千到 2 万元（约数，需询价）；商用展示舱约 17 万元/台（<a href="https://gitcode.csdn.net/6a268ef9662f9a54cb7b4e2a.html">报价汇总</a>）</td><td>客厅长期摆放</td></tr>
+<tr><td><a href="https://www.tomshardware.com/monitors/looking-glass-demos-hololuminescent-display-monitors-sizes-range-from-16-to-85-inches-starting-at-usd1-500">Looking Glass HLD 立体显示器</a></td><td>约 1 英寸厚，裸眼立体感，多人同看，直接放普通 2D 视频</td><td>16 英寸 1,500 美元起（约 1.1 万元），另有 27、86 英寸</td><td>桌面摆放，效果最精致</td></tr>
+<tr><td>普通电视或平板</td><td>无立体感，但最清晰最便宜</td><td>已有设备</td><td>先验证效果</td></tr>
+</tbody></table></div>
+<p><strong>建议路线</strong>：先用电脑或平板跑通“会说话的数字人”，满意后再买全息舱或 HLD。国内全息舱的价格差别很大，买之前确认三点：能否接 HDMI 播放自己的画面、能否接麦克风实时对话、尺寸是否放得进客厅。</p>
+
+<h2>预算和实施步骤</h2>
+<p>总预算约 1 万到 3 万元，大头是显卡电脑和投影设备；前三个阶段只花几百到一千多元，可以先做出能聊天、能说话的版本再决定要不要上全息。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>时间</th><th>做什么</th><th>花费（人民币）</th></tr></thead>
+<tbody>
+<tr><td>1. 准备</td><td>第 1 周</td><td>和亲人商量、买领夹麦、在 NAS 建好文件夹和备份</td><td>领夹麦 599 元起</td></tr>
+<tr><td>2. 采集</td><td>持续 3～6 个月，越久越好</td><td>每周 1～2 次访谈录音录像，监控照常录</td><td>0</td></tr>
+<tr><td>3. 文字智能体</td><td>第 2～4 周起</td><td>转写、整理人格资料和回忆库，做“入门”版智能体试聊</td><td>用现有订阅；云端转写约几十到几百元（约数）</td></tr>
+<tr><td>4. 声音</td><td>第 4～6 周</td><td>用 CosyVoice 复刻普通话和方言声音，接到智能体上</td><td>每月几十元（约数，按字数计）</td></tr>
+<tr><td>5. 数字人形象</td><td>第 2～3 个月</td><td>拍正面视频，用 LiveTalking 做实时对话数字人</td><td>显卡电脑约 6 千～1 万元（约数，已有可省）</td></tr>
+<tr><td>6. 立体展示</td><td>满意后</td><td>买全息舱或 HLD 显示器，接上电脑</td><td>全息风扇约 1 千元；全息舱数千到 2 万元；HLD 16 英寸约 1.1 万元</td></tr>
+</tbody></table></div>
+
+<h2>隐私和注意事项</h2>
+<ul>
+  <li><strong>同意</strong>：声音和脸属于个人生物信息，《互联网信息服务深度合成管理规定》要求编辑他人声音、人脸先取得本人单独同意。最好让亲人本人录一段“我同意用我的声音和形象做家庭数字人”的视频留存。</li>
+  <li><strong>全天监控</strong>：家里录音会录到来访的亲戚朋友和亲人的私事，建议在卧室和卫生间不装，并告诉来访者。</li>
+  <li><strong>数据安全</strong>：录像、声音样本一旦泄露可能被用来做诈骗电话。只存在自己的 NAS 和加密备份里，上传云服务只传必要的片段。和家人约一个“暗号”，电话里听到亲人声音要钱时先对暗号。</li>
+  <li><strong>期望</strong>：数字人会说错话、会编细节。把它当成“会说话的纪念册”更合适，而不是亲人本人。</li>
+  <li><strong>最宝贵的是原始录音</strong>：即使数字人暂时做得不好，这些录音和故事本身就是最值得保存的家庭资料。</li>
+</ul>
+
+<h2>来源</h2>
+<ul>
+  <li><a href="https://help.aliyun.com/zh/model-studio/recording-guide">阿里云声音复刻录音指南</a></li>
+  <li><a href="https://help.aliyun.com/zh/model-studio/voice-replica-1/">阿里云 CosyVoice 声音复刻</a></li>
+  <li><a href="https://www.milesight.com/support/download/document-center/nvr-series/web/en/user-manual/audio.html">Milesight 摄像头音频设置</a></li>
+  <li><a href="https://www.ithome.com/0/941/805.htm">大疆 Mic Mini 2 发布（IT之家）</a></li>
+  <li><a href="https://huggingface.co/pyannote/speaker-diarization-community-1">pyannote speaker-diarization-community-1</a></li>
+  <li><a href="https://arxiv.org/pdf/2509.12508">Fun-ASR 技术报告</a></li>
+  <li><a href="https://gitee.com/open-study_1/LiveTalking">LiveTalking 开源数字人</a></li>
+  <li><a href="https://www.cbndata.com/information/294710">CBNData：数字人进入平民化时代</a></li>
+  <li><a href="https://gitcode.csdn.net/6a268ef9662f9a54cb7b4e2a.html">2026 年数字人报价汇总</a></li>
+  <li><a href="https://www.tomshardware.com/monitors/looking-glass-demos-hololuminescent-display-monitors-sizes-range-from-16-to-85-inches-starting-at-usd1-500">Tom's Hardware：Looking Glass HLD</a></li>
+  <li><a href="https://www.alibaba.com/product-introduction/hologram-projector-fan-3d-Hologram-Display_1600753897657.html">Alibaba 全息风扇报价</a></li>
+</ul>
+<p class="note">标注“约数”的价格是估算，下单前请到京东或厂家实际询价。</p>
+
+<footer>2026年12月 · 方案整理</footer>
+</main>
+</body>
+</html>
